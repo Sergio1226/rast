@@ -1,5 +1,6 @@
 mod formatter;
 mod random;
+mod commands;
 
 use formatter::string_to_range;
 use random::get_random;
@@ -23,19 +24,19 @@ struct Args {
 
     ///Amount preccision digits to show
     #[arg(short = 'p', long, default_value = "2")]
-    preccision: usize,
+    precision: usize,
 }
 
 fn main() {
     match Args::try_parse() {
         Ok(mut args) => {
-            if args.preccision > 10 {
+            if args.precision > 10 {
                 eprintln!(
                     "{} {}\n",
                     "Error: ".on_bright_red().white().bold(),
                     "Preccision digits must be less or equal than 10"
                 );
-                args.preccision = 2;
+                args.precision = 2;
             }
             run_options(args);
         }
@@ -46,45 +47,10 @@ fn main() {
 }
 
 fn run_options(args: Args) {
-    let mut clipboard = Clipboard::new().unwrap();
-    if let Some(random_range) = args.range {
-        match string_to_range(&random_range) {
-            Ok(range) => {
-                let random = get_random_number(range);
-
-                let formatted = if random.fract() == 0.0 {
-                    format!("{:.0}", random) 
-                } else {
-                    format!("{:.*}", args.preccision, random)
-                };
-                println!(
-                    "{}{}\n",
-                    " Random range ".on_bright_blue().white().bold(),
-                    random_range.on_bright_blue().white().bold()
-                );
-                print!(
-                    "{} {} {} ",
-                    " Result ".on_bright_blue().white().bold(),
-                    "→".bright_black(),
-                    formatted.bright_green().bold()
-                );
-                clipboard.set_text(formatted).unwrap_or_default();
-                println!("{}", "Copied to clipboard".bright_green().bold());
-            }
-            Err(e) => {
-                println!("{} {}", "Error: ".on_bright_red().white().bold(), e);
-                return;
-            }
-        }
+    if let Some(range) = args.range {
+        commands::random_range(&range, args.precision);
     }
     if args.number {
-        let number = format!("{:.*}", args.preccision, get_random());
-        print!(
-            "{} {} ",
-            "Random number :".on_purple().white().bold(),
-            number.bright_magenta()
-        );
-        clipboard.set_text(number.to_string()).unwrap_or_default();
-        println!("{}", "Copied to clipboard".bright_green().bold());
+        commands::number(args.precision);
     }
 }

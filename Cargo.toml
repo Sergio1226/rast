@@ -8,4 +8,3 @@ arboard = "3.6.1"
 clap = {version="4.5.60",features=["derive"]}
 owo-colors = "4.3.0"
 rand = { version = "0.10.0",default-features = false, features = ["std", "thread_rng"] }
-regex = "1.12.3"
